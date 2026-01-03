@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Sonata\MediaBundle\Tests\Command;
 
-use Gaufrette\Filesystem;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use PHPUnit\Framework\MockObject\MockObject;
 use Sonata\MediaBundle\CDN\CDNInterface;
 use Sonata\MediaBundle\Command\CleanMediaCommand;
-use Sonata\MediaBundle\Filesystem\Local;
 use Sonata\MediaBundle\Generator\GeneratorInterface;
 use Sonata\MediaBundle\Model\MediaInterface;
 use Sonata\MediaBundle\Model\MediaManagerInterface;
@@ -35,8 +35,6 @@ use Symfony\Component\Console\Tester\CommandTester;
  */
 final class CleanMediaCommandTest extends FilesystemTestCase
 {
-    private Application $application;
-
     private Command $command;
 
     private CommandTester $tester;
@@ -47,36 +45,36 @@ final class CleanMediaCommandTest extends FilesystemTestCase
 
     private FileProvider $provider;
 
-    private Local $fileSystemLocal;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->pool = new Pool('default');
         $this->mediaManager = $this->createMock(MediaManagerInterface::class);
-        $this->fileSystemLocal = new Local($this->workspace);
         $this->provider = new FileProvider(
             'fooprovider',
-            static::createStub(Filesystem::class),
+            new Filesystem(new LocalFilesystemAdapter($this->workspace)),
             static::createStub(CDNInterface::class),
             static::createStub(GeneratorInterface::class),
             static::createStub(ThumbnailInterface::class)
         );
 
-        $this->command = new CleanMediaCommand($this->fileSystemLocal, $this->pool, $this->mediaManager);
+        $this->pool->addContext('foo');
+        $this->pool->addProvider('provider', $this->provider);
 
-        $this->application = new Application();
-        $this->application->addCommands([$this->command]);
+        $this->command = new CleanMediaCommand($this->pool, $this->mediaManager);
 
-        $this->tester = new CommandTester($this->application->find('sonata:media:clean-uploads'));
+        $application = new Application();
+        $application->addCommands([$this->command]);
+
+        $this->tester = new CommandTester($application->find('sonata:media:clean-uploads'));
     }
 
     public function testExecuteDirectoryNotExists(): void
     {
         $this->pool->addContext('foo');
 
-        $output = $this->tester->execute(['command' => $this->command->getName()]);
+        $output = $this->tester->execute(['command' => $this->command->getName(), 'provider' => 'fooprovider']);
 
         static::assertMatchesRegularExpression('@\'.+\' does not exist\s+done!@', $this->tester->getDisplay());
 
@@ -89,7 +87,7 @@ final class CleanMediaCommandTest extends FilesystemTestCase
 
         $this->pool->addContext('foo');
 
-        $output = $this->tester->execute(['command' => $this->command->getName()]);
+        $output = $this->tester->execute(['command' => $this->command->getName(), 'provider' => 'fooprovider']);
 
         static::assertMatchesRegularExpression('@Context: foo\s+done!@', $this->tester->getDisplay());
 
@@ -127,9 +125,6 @@ final class CleanMediaCommandTest extends FilesystemTestCase
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'qwertz.ext');
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'thumb_1_bar.ext');
 
-        $this->pool->addContext('foo');
-        $this->pool->addProvider('provider', $this->provider);
-
         $media = static::createStub(MediaInterface::class);
 
         $this->mediaManager->expects(static::once())->method('findOneBy')
@@ -161,9 +156,6 @@ final class CleanMediaCommandTest extends FilesystemTestCase
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'qwertz.ext');
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'thumb_1_bar.ext');
 
-        $this->pool->addContext('foo');
-        $this->pool->addProvider('provider', $this->provider);
-
         $this->mediaManager->expects(static::once())->method('findOneBy')
             ->with(['id' => 1, 'context' => 'foo'])
             ->willReturn(null);
@@ -176,8 +168,8 @@ final class CleanMediaCommandTest extends FilesystemTestCase
         $this->assertOutputFoundInContext(
             '/Context: foo\s+(.+)\s+done!/ms',
             [
-                '\'qwertz.ext\' is orphanend',
-                '\'thumb_1_bar.ext\' is orphanend',
+                '\'qwertz.ext\' is orphaned',
+                '\'thumb_1_bar.ext\' is orphaned',
             ],
             $this->tester->getDisplay()
         );
@@ -189,9 +181,6 @@ final class CleanMediaCommandTest extends FilesystemTestCase
         $this->filesystem->mkdir($this->workspace.\DIRECTORY_SEPARATOR.'foo');
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'qwertz.ext');
         $this->filesystem->touch($this->workspace.\DIRECTORY_SEPARATOR.'foo'.\DIRECTORY_SEPARATOR.'thumb_1_bar.ext');
-
-        $this->pool->addContext('foo');
-        $this->pool->addProvider('provider', $this->provider);
 
         $this->mediaManager->expects(static::once())->method('findOneBy')
             ->with(['id' => 1, 'context' => 'foo'])

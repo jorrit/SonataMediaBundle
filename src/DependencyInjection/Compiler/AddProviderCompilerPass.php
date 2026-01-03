@@ -62,6 +62,13 @@ final class AddProviderCompilerPass implements CompilerPassInterface
         foreach ($container->findTaggedServiceIds('sonata.media.provider') as $id => $attributes) {
             foreach ($config['providers'] as $provider) {
                 if ($provider['service'] === $id) {
+                    // Remove the provider service when no filesystem was configured.
+                    if (null === $provider['filesystem']) {
+                        $container->removeDefinition($id);
+
+                        continue;
+                    }
+
                     $definition = $container->getDefinition($id);
 
                     $definition

@@ -16,6 +16,7 @@ namespace Sonata\MediaBundle\Tests\Validator\Constraints;
 use Imagine\Image\BoxInterface;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\ImagineInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use Sonata\MediaBundle\Model\MediaInterface;
@@ -30,6 +31,7 @@ use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 /**
  * @phpstan-extends ConstraintValidatorTestCase<ImageUploadDimensionValidator>
  */
+#[AllowMockObjectsWithoutExpectations]
 final class ImageUploadDimensionValidatorTest extends ConstraintValidatorTestCase
 {
     public const TEST_CONTEXT = 'test';

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sonata\MediaBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Sonata\MediaBundle\Model\MediaInterface;
@@ -23,6 +24,7 @@ use Sonata\MediaBundle\Tests\App\Entity\Media;
 use Sonata\MediaBundle\Twig\MediaRuntime;
 use Twig\Environment;
 
+#[AllowMockObjectsWithoutExpectations]
 final class MediaRuntimeTest extends TestCase
 {
     private Pool $pool;

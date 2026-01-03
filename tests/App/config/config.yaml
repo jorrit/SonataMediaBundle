@@ -31,11 +31,21 @@ sonata_media:
         gallery_item: Sonata\MediaBundle\Tests\App\Entity\GalleryItem
     force_disable_category: true
     default_context: default
+    providers:
+        image:
+            filesystem: test.storage
+        file:
+            filesystem: test.storage
+        youtube:
+            filesystem: test.storage
+        dailymotion:
+            filesystem: test.storage
+        vimeo:
+            filesystem: test.storage
     contexts:
         default:
             download:
                 strategy: sonata.media.security.public_strategy
-                mode: X-Sendfile
             providers:
                 - sonata.media.provider.dailymotion
                 - sonata.media.provider.youtube
@@ -57,19 +67,6 @@ sonata_media:
             region: us-east-1
             version: 2020-05-31
 
-    filesystem:
-        local:
-            directory: "%kernel.project_dir%/uploads"
-            create: true
-
-        s3:
-            bucket: my-bucket
-            accessKey: xxxxxx
-            secretKey: xxxxxx
-            region: s3.amazonaws.com
-            version: 2006-03-01
-            endpoint: null
-
 doctrine:
     dbal:
         driver: pdo_sqlite
@@ -84,3 +81,10 @@ doctrine:
                         dir: "%kernel.project_dir%/Entity"
                         is_bundle: false
                         prefix: Sonata\MediaBundle\Tests\App\Entity
+
+flysystem:
+    storages:
+        test.storage:
+            adapter: 'local'
+            options:
+                directory: "%kernel.project_dir%/uploads"

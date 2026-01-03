@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sonata\MediaBundle\Tests\Thumbnail;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Sonata\MediaBundle\Provider\FileProviderInterface;
@@ -20,6 +21,7 @@ use Sonata\MediaBundle\Tests\App\Entity\Media;
 use Sonata\MediaBundle\Thumbnail\FileThumbnail;
 use Symfony\Component\Asset\Packages;
 
+#[AllowMockObjectsWithoutExpectations]
 final class FileThumbnailTest extends TestCase
 {
     private Packages&MockObject $packages;

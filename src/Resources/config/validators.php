@@ -29,6 +29,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             ->tag('validator.constraint_validator')
             ->args([
                 service('sonata.media.adapter.image.default'),
-                service('sonata.media.provider.image'),
+                service('sonata.media.provider.image')->ignoreOnInvalid(),
             ]);
 };

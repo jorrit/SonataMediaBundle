@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sonata\MediaBundle\Tests\Thumbnail;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +27,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 /**
  * @author Jordi Sala Morales <jordism91@gmail.name>
  */
+#[AllowMockObjectsWithoutExpectations]
 final class MessengerThumbnailTest extends TestCase
 {
     private FormatThumbnail $innerThumbnail;
